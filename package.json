@@ -14,9 +14,11 @@
     "@inglorious/engine": "latest",
     "@inglorious/renderer-2d": "latest",
     "@inglorious/store": "latest",
-    "@inglorious/utils": "latest"
+    "@inglorious/utils": "latest",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "typescript": "^5.7.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
