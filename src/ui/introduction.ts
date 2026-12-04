@@ -2,6 +2,7 @@ import { GRADUATE } from "../data/scenario";
 import { formatCents } from "../lib/finance/engine";
 import { budgetFor } from "../lib/game/state";
 import { initialGameState } from "../data/scenario";
+import { aliasFor } from "./battle/characters";
 import type { Screen } from "./navigation";
 import { GRADUATE_ART_URL } from "./shared/assets";
 import { backdrop } from "./shared/backdrop";
@@ -75,7 +76,7 @@ export const introScreen: Screen = (root, app, signal) => {
                   h(
                     "li",
                     {},
-                    h("span", {}, d.name),
+                    h("span", {}, aliasFor(d.id)),
                     h(
                       "span",
                       { class: "dq-num dq-muted" },

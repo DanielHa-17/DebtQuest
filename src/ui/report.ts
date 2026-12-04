@@ -1,4 +1,5 @@
 import { formatCents } from "../lib/finance/engine";
+import { aliasText } from "./battle/characters";
 import type { Screen } from "./navigation";
 import { reportView } from "./report-model";
 import { backdrop, embers } from "./shared/backdrop";
@@ -107,7 +108,7 @@ export const reportScreen: Screen = (root, app, signal) => {
             h("p", { class: "dq-eyebrow" }, "Final rank"),
             h("p", { class: "dq-rank", style: "margin:0" }, v.rank),
             v.defeatedDebtNames.length
-              ? h("p", { class: "dq-muted", style: "margin:8px 0 0" }, `Defeated: ${v.defeatedDebtNames.join(", ")}`)
+              ? h("p", { class: "dq-muted", style: "margin:8px 0 0" }, `Defeated: ${v.defeatedDebtNames.map(aliasText).join(", ")}`)
               : null,
           ),
           h(
