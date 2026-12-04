@@ -46,14 +46,22 @@ export interface BattleHandle {
 export type MountBattle = (container: HTMLElement, options: { onReport: (session: Session) => void }) => BattleHandle;
 
 /**
- * Wraps the battle module's `mountBattle` as a BattleMount. The battle owns its session while it
- * is mounted and hands the final one back through `onReport`; navigating away calls `destroy()`
- * exactly once (the router's teardown), so the battle must not need a second destroy.
+ * Wraps the battle module's `mountBattle` as a BattleMount. The battle mounts into the #ui overlay
+ * (as on the battle-arena branch) and owns its session while mounted, handing the final one back
+ * through `onReport`. Navigating away calls `destroy()` exactly once, from the router's teardown.
+ * `startCanvas` runs the canvas scene underneath for as long as the battle is shown.
  */
-export function adaptMountBattle(mountBattle: MountBattle): BattleMount {
-  return (elements, host) => {
-    const handle = mountBattle(elements.app, { onReport: (s) => host.finish(s) });
-    return () => handle.destroy();
+export function adaptMountBattle(
+  mountBattle: MountBattle,
+  options: { startCanvas?: (canvas: HTMLCanvasElement, signal: AbortSignal) => Cleanup } = {},
+): BattleMount {
+  return (elements, host, signal) => {
+    const stopCanvas = options.startCanvas?.(elements.canvas, signal);
+    const handle = mountBattle(elements.overlay, { onReport: (s) => host.finish(s) });
+    return () => {
+      handle.destroy();
+      stopCanvas?.();
+    };
   };
 }
 

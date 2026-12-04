@@ -5,36 +5,16 @@
 // no combat visuals, strategy comparison, or Navi.
 //
 // The battle developer replaces it by passing their own BattleMount to createApp() in main.ts.
-import { Engine } from "@inglorious/engine/core/engine.js";
-import { createRenderer } from "@inglorious/renderer-2d/index.js";
-
-import game from "../game.ts";
 import { formatCents } from "../lib/finance/engine";
 import { endMonth, resolveEvent } from "../lib/session";
 import type { Session } from "../lib/session";
+import { runCanvasEngine } from "./canvas-engine";
 import type { BattleMount } from "./navigation";
 import { button, h } from "./shared/dom";
 
-let engine: Engine | null = null;
-let ready: Promise<void> | null = null;
-
-function ensureEngine(canvas: HTMLCanvasElement): Promise<void> {
-  if (!ready) {
-    engine = new Engine(createRenderer(canvas), game);
-    ready = engine.init().then(() => undefined);
-  }
-  return ready;
-}
-
 export const battleStandIn: BattleMount = ({ canvas, overlay }, host, signal) => {
   let session: Session = host.session;
-  let running = false;
-
-  ensureEngine(canvas).then(() => {
-    if (signal.aborted || !engine) return;
-    engine.start();
-    running = true;
-  });
+  const stopCanvas = runCanvasEngine(canvas, signal);
 
   const panel = h("div", { class: "panel dq-standin", role: "region", "aria-label": "Battle controls" });
   overlay.append(panel);
@@ -78,7 +58,5 @@ export const battleStandIn: BattleMount = ({ canvas, overlay }, host, signal) =>
   };
 
   render();
-  return () => {
-    if (running) engine?.stop();
-  };
+  return stopCanvas;
 };

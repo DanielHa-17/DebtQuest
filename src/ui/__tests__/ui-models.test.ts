@@ -141,14 +141,14 @@ describe("adaptMountBattle", () => {
       return { destroy: () => destroyed++ };
     });
     const finished: Session[] = [];
-    const app = {} as HTMLElement;
+    const overlay = {} as HTMLElement;
     const s = startSession();
     const cleanup = mount(
-      { app, canvas: {} as HTMLCanvasElement, overlay: {} as HTMLElement },
+      { app: {} as HTMLElement, canvas: {} as HTMLCanvasElement, overlay },
       { session: s, update: () => {}, finish: (x) => finished.push(x), exit: () => {} },
       new AbortController().signal,
     );
-    expect(container).toBe(app);
+    expect(container).toBe(overlay);
     onReport!(s);
     expect(finished).toEqual([s]);
     (cleanup as () => void)();

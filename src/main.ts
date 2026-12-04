@@ -9,9 +9,10 @@ import { reportScreen } from "./ui/report.ts"
 
 // The Inglorious engine is no longer started at load: the Battle Arena mounts it when shown.
 // When the battle-arena branch lands, swap the stand-in for the real battle (INTEGRATION.md):
-//   import { mountBattle } from "./ui/battle"
-//   import { adaptMountBattle } from "./ui/navigation.ts"
-//   ...createApp(elements, screens, adaptMountBattle(mountBattle))
+//   import { mountBattle } from "./ui/battle/index.ts"
+//   import { runCanvasEngine } from "./ui/canvas-engine.ts"
+//   ...createApp(elements, screens, adaptMountBattle(mountBattle, { startCanvas: runCanvasEngine }))
+// and drop the battle's own `mountBattle(#ui)` / engine start lines from this file.
 const app = createApp(
   {
     app: document.querySelector<HTMLElement>("#app")!,
