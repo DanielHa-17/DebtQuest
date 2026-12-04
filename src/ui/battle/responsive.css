@@ -1,0 +1,155 @@
+/* Battle Arena on smaller screens. Loaded after battle.css; desktop layout is unchanged. */
+
+/* Mobile browsers: size to the visible viewport (address bar aware) and keep taps snappy. */
+#app:has(.bq-root) { height: 100dvh; }
+.bq-root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- tablets and small laptops ---------- */
+@media (max-width: 960px) {
+  .bq-root { padding: 12px 14px 14px; gap: 10px; }
+  .bq-hud { gap: 14px; padding: 10px 14px; }
+  .bq-stats { gap: 16px; }
+  .bq-stat { min-width: 0; }
+  .bq-arena { grid-template-columns: 1fr 1.2fr 1.6fr; }
+  .bq-enemy-card { width: min(236px, 100%); }
+  .bq-enemies { gap: 10px; }
+  .bq-enemy { flex: 1 1 0; min-width: 0; }
+  .bq-bottom { gap: 12px; }
+}
+
+/* ---------- phones (portrait) ---------- */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+  /* The arena no longer fits one screen: let it scroll vertically instead of clipping. */
+  .bq-root {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    pointer-events: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* HUD: brand on top, the four stats in one compact row; Sound pinned to the top-right corner. */
+  .bq-hud { position: relative; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  .bq-brand { flex: 1 1 100%; min-width: 0; }
+  .bq-logo { font-size: 18px; }
+  .bq-tagline { display: none; }
+  .bq-stats { display: grid; grid-template-columns: 0.7fr 0.8fr 1.1fr 1fr; gap: 6px; width: 100%; }
+  .bq-stats { align-items: end; }
+  .bq-stat-label { font-size: 9px; letter-spacing: 0.04em; line-height: 1.15; }
+  .bq-stat-value { font-size: 15px; }
+  .bq-stat-sub { display: none; }
+  .bq-mute { position: absolute; top: 6px; right: 8px; min-height: 0; padding: 4px 10px; font-size: 11px; }
+
+  /* Arena: hero + Golden Burden side by side, both enemies in a row underneath. */
+  .bq-arena {
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "hero burden" "enemies enemies";
+    row-gap: 14px;
+    column-gap: 8px;
+    align-items: end;
+    padding-bottom: 4px;
+  }
+  .bq-hero { grid-area: hero; }
+  .bq-burden { grid-area: burden; height: auto; }
+  .bq-enemies { grid-area: enemies; align-items: flex-end; gap: 8px; }
+  .bq-enemy { flex: 1 1 0; min-width: 0; gap: 8px; }
+
+  .bq-figure--hero { height: min(21vh, 170px); }
+  .bq-boulder-host { height: min(21vh, 170px); }
+  .bq-enemy .bq-figure { height: min(14vh, 115px); }
+  .bq-enemy--credit-phantom .bq-figure { height: min(11vh, 90px); }
+  .bq-hero-name, .bq-burden-name { font-size: 13px; }
+  .bq-burden-total { font-size: 14px; }
+
+  .bq-enemy-card { width: 100%; padding: 8px 10px; }
+  .bq-enemy-head { flex-wrap: wrap; gap: 2px 6px; }
+  .bq-enemy-name { font-size: 14px; white-space: normal; }
+  .bq-enemy-balance { font-size: 15px; margin-top: 4px; }
+  .bq-enemy-title { display: none; }
+  .bq-hp { height: 10px; margin-top: 6px; }
+
+  .bq-float { font-size: 18px; }
+  .bq-float--damage { font-size: 22px; }
+  .bq-float--interest { font-size: 13px; }
+  .bq-float--net { font-size: 13px; }
+  .bq-slash { width: 120%; height: 8px; }
+  .bq-frost { width: 90px; height: 90px; }
+
+  /* Bottom: Navi full width, then the controls as two full-width rows. */
+  /* Pinned to the bottom so End Month stays reachable on short phones while the arena scrolls. */
+  .bq-bottom {
+    position: sticky;
+    bottom: calc(-1 * max(12px, env(safe-area-inset-bottom)));
+    z-index: 3;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    flex: none;
+    margin: auto -10px calc(-1 * max(12px, env(safe-area-inset-bottom)));
+    padding: 10px 10px max(12px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(23, 20, 23, 0), rgba(23, 20, 23, 0.94) 18px);
+  }
+  .bq-navi { align-items: flex-start; gap: 8px; }
+  .bq-flame { width: 32px; height: 44px; }
+  .bq-navi-bubble { max-width: none; flex: 1; padding: 10px 12px; font-size: 13px; }
+  .bq-navi-bubble::before { bottom: auto; top: 16px; }
+
+  .bq-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .bq-strategy { grid-column: 1 / -1; }
+  .bq-strategy .bq-btn { flex: 1 1 0; min-width: 0; }
+  .bq-controls .bq-btn { min-height: 48px; }
+
+  /* Modals: full width, single column, scroll inside. */
+  .bq-modal { width: calc(100vw - 20px); max-height: calc(100dvh - 24px); padding: 18px 16px; }
+  .bq-modal-title { font-size: 21px; padding-right: 36px; }
+  .bq-modal-close { top: 6px; right: 6px; width: 44px; height: 44px; }
+  .bq-cmp-grid { grid-template-columns: 1fr; }
+  .bq-report-grid { grid-template-columns: repeat(2, 1fr); }
+  .bq-choice { padding: 12px; }
+}
+
+/* ---------- phones in landscape: short screens keep the desktop row but shrink everything ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bq-root { padding: 8px 12px; gap: 6px; }
+  .bq-hud { padding: 6px 12px; }
+  .bq-tagline, .bq-stat-sub, .bq-enemy-title { display: none; }
+  .bq-logo { font-size: 18px; }
+  .bq-stat-value { font-size: 16px; }
+  .bq-figure--hero, .bq-boulder-host { height: 34vh; }
+  .bq-enemy .bq-figure { height: 26vh; }
+  .bq-enemy--credit-phantom .bq-figure { height: 20vh; }
+  .bq-enemy-card { padding: 6px 10px; }
+  /* Give Navi real width: slimmer controls, and the bubble scrolls instead of growing upward. */
+  .bq-bottom { gap: 10px; }
+  .bq-navi-slot { min-width: 220px; }
+  .bq-navi-bubble { font-size: 12px; line-height: 1.35; padding: 6px 10px; max-height: 26vh; overflow-y: auto; }
+  .bq-navi-bubble p + p { margin-top: 2px; }
+  .bq-flame { width: 28px; height: 38px; }
+  .bq-controls { gap: 6px; padding: 6px; }
+  .bq-btn--toggle small { display: none; }
+  .bq-controls .bq-btn { padding: 6px 10px; }
+}
+
+/* ---------- portrait tablets: same stacked layout as phones, with room for bigger art ---------- */
+@media (orientation: portrait) and (min-width: 721px) and (max-width: 1100px) {
+  .bq-root { padding: 16px 20px 20px; gap: 14px; }
+  .bq-logo { font-size: 24px; }
+  .bq-stat-label { font-size: 11px; }
+  .bq-stat-value { font-size: 20px; }
+  .bq-mute { top: 10px; right: 12px; font-size: 13px; padding: 6px 12px; }
+  .bq-figure--hero, .bq-boulder-host { height: min(26vh, 300px); }
+  .bq-enemy .bq-figure { height: min(18vh, 210px); }
+  .bq-enemy--credit-phantom .bq-figure { height: min(14vh, 160px); }
+  .bq-enemy-card { width: min(280px, 100%); }
+  .bq-enemy-name { font-size: 17px; }
+  .bq-enemy-balance { font-size: 19px; }
+  .bq-enemy-title { display: block; }
+  .bq-hero-name, .bq-burden-name { font-size: 16px; }
+  .bq-navi-bubble { font-size: 15px; }
+  .bq-flame { width: 42px; height: 56px; }
+  .bq-modal { width: min(640px, calc(100vw - 40px)); }
+}
