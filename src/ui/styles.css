@@ -456,3 +456,14 @@
 .dq-standin p { margin: 0 0 8px; }
 .dq-standin__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dq-standin .dq-btn:focus-visible { outline: none; box-shadow: var(--dq-focus); }
+
+/* ---------- phones ---------- */
+#screen .dq-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 520px) {
+  .dq-container { padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); }
+  /* Stack action rows so every button is a full-width, easy tap target. */
+  .dq-row > .dq-btn { flex: 1 1 100%; }
+  .dq-card { padding: var(--dq-space-4); }
+  .dq-stat__value { font-size: 19px; }
+  .dq-attribution { bottom: max(var(--dq-space-4), env(safe-area-inset-bottom)); }
+}

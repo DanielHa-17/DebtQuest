@@ -1,4 +1,5 @@
 import "./battle.css"
+import "./responsive.css"
 
 import { formatCents } from "../../lib/finance/engine"
 import type { Strategy } from "../../lib/finance/types"
