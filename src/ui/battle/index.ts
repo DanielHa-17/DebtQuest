@@ -8,6 +8,7 @@ import { buildReport, compareNow, endMonth, resolveEvent, setStrategy, startSess
 import type { Session } from "../../lib/session"
 import { floatText, restartClass, victoryParticles, wait } from "./animations"
 import { createBoulder } from "./boulder"
+import { createAtmosphere, createSfx, defeatBurst, impactFlash, strategyStrike, veil } from "./fx"
 import type { Boulder } from "./boulder"
 import { WANDERER_SVG, createEnemy } from "./characters"
 import type { EnemyView } from "./characters"
@@ -34,6 +35,7 @@ const TEMPLATE = `
       <div class="bq-stat"><span class="bq-stat-label">XP</span><span class="bq-stat-value" data-hud="xp"></span><span class="bq-stat-sub" data-hud="rank"></span></div>
       <div class="bq-stat"><span class="bq-stat-label">Repayment budget</span><span class="bq-stat-value" data-hud="budget"></span><span class="bq-stat-sub">per month</span></div>
       <div class="bq-stat"><span class="bq-stat-label">Emergency savings</span><span class="bq-stat-value" data-hud="savings"></span></div>
+      <button type="button" class="bq-btn bq-btn--ghost bq-mute" data-action="mute" aria-pressed="false">Sound on</button>
     </div>
   </header>
   <main class="bq-arena">
@@ -80,7 +82,9 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
   const root = document.createElement("div")
   root.className = "bq-root"
   root.innerHTML = TEMPLATE
+  root.prepend(createAtmosphere())
   container.appendChild(root)
+  const sfx = createSfx()
 
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!
   const hud = (key: string) => $(`[data-hud="${key}"]`)
@@ -90,6 +94,15 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
   const endBtn = $<HTMLButtonElement>('[data-action="end"]')
   const compareBtn = $<HTMLButtonElement>('[data-action="compare"]')
   const strategyBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-strategy]")]
+  const muteBtn = $<HTMLButtonElement>('[data-action="mute"]')
+  const heroFigure = $(".bq-figure--hero")
+  const burdenLabel = $(".bq-burden-label")
+  const syncMute = () => {
+    muteBtn.textContent = sfx.muted ? "Sound off" : "Sound on"
+    muteBtn.setAttribute("aria-pressed", String(sfx.muted))
+    muteBtn.setAttribute("aria-label", sfx.muted ? "Turn sound on" : "Turn sound off")
+  }
+  syncMute()
 
   const navi = createNavi()
   $(".bq-navi-slot").appendChild(navi.el)
@@ -200,6 +213,8 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
     busy = true
     sync()
 
+    const strategy = s.state.strategy
+    const owedBefore = buildReport(s).remainingDebtCents
     const next = endMonth(s)
     const plan = next.lastPlan
 
@@ -210,21 +225,58 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
         floatText(view.figure, `+${formatCents(p.interestCents)} interest`, "interest")
         restartClass(view.el, "is-regen")
       }
+      if (plan.totalInterestCents > 0) sfx.interest()
       boulder.pulse()
       await wait(900)
       if (destroyed) return
 
+      // The strike targets the debt the engine actually paid the most this month: the highest-APR
+      // debt under avalanche, the smallest balance under snowball.
+      const focus = plan.payments
+        .filter((p) => p.amountCents > 0)
+        .reduce<(typeof plan.payments)[number] | null>((best, p) => (!best || p.amountCents > best.amountCents ? p : best), null)
+      restartClass(heroFigure, "bq-attack")
+      const focusView = focus ? enemies.get(focus.debtId) : undefined
+      if (focusView) {
+        if (strategy === "avalanche") sfx.slash()
+        else sfx.snowball()
+        await strategyStrike(root, heroFigure, focusView.figure, strategy)
+        if (destroyed) return
+      }
+
+      let hits = 0
       for (const p of plan.payments) {
         const view = enemies.get(p.debtId)
         if (!view || p.amountCents <= 0) continue
         floatText(view.figure, `-${formatCents(p.amountCents)}`, "damage")
         restartClass(view.figure, "bq-hit")
+        impactFlash(view.figure)
+        hits++
       }
-      restartClass($(".bq-figure--hero"), "bq-attack")
+      if (hits) sfx.hit()
     }
 
     s = next
     sync()
+
+    // Net change in total debt this month: payments minus interest (and any new charges).
+    const owedAfter = buildReport(s).remainingDebtCents
+    const net = owedBefore - owedAfter
+    if (net !== 0) {
+      const el = document.createElement("div")
+      el.className = `bq-float bq-float--net${net < 0 ? " is-up" : ""}`
+      el.textContent = net > 0 ? `Net debt -${formatCents(net)}` : `Net debt +${formatCents(-net)}`
+      burdenLabel.appendChild(el)
+      el.addEventListener("animationend", () => el.remove(), { once: true })
+    }
+    if (plan) {
+      for (const id of plan.defeatedDebtIds) {
+        const view = enemies.get(id)
+        if (view) defeatBurst(view.figure)
+      }
+      if (plan.defeatedDebtIds.length) sfx.defeat()
+    }
+
     await wait(800)
     if (destroyed) return
 
@@ -235,8 +287,12 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
       sync()
       boulder.burst()
       victoryParticles(root)
+      sfx.victory()
       await wait(1400)
       if (destroyed) return
+      await veil(root)
+      if (destroyed) return
+      root.querySelector(".bq-veil")?.remove()
       showReport()
       opts.onReport?.(s)
       return
@@ -271,6 +327,10 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
     btn.addEventListener("click", () => pickStrategy(btn.dataset.strategy as Strategy))
   }
   compareBtn.addEventListener("click", compare)
+  muteBtn.addEventListener("click", () => {
+    sfx.setMuted(!sfx.muted)
+    syncMute()
+  })
   endBtn.addEventListener("click", () => {
     runTurn().catch((err) => {
       busy = false
@@ -285,6 +345,7 @@ export function mountBattle(container: HTMLElement, opts: BattleOptions = {}): B
     destroy() {
       destroyed = true
       boulder.destroy()
+      sfx.destroy()
       root.remove()
     },
   }
