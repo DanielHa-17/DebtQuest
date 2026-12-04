@@ -1,18 +1,15 @@
 import "./ui/styles.css"
 
-import { battleStandIn } from "./ui/battle-standin.ts"
+import { mountBattle } from "./ui/battle/index.ts"
+import { runCanvasEngine } from "./ui/canvas-engine.ts"
 import { introScreen } from "./ui/introduction.ts"
 import { menuScreen } from "./ui/menu.ts"
-import { createApp } from "./ui/navigation.ts"
+import { adaptMountBattle, createApp } from "./ui/navigation.ts"
 import { realLifeScreen } from "./ui/real-life.ts"
 import { reportScreen } from "./ui/report.ts"
 
-// The Inglorious engine is no longer started at load: the Battle Arena mounts it when shown.
-// When the battle-arena branch lands, swap the stand-in for the real battle (INTEGRATION.md):
-//   import { mountBattle } from "./ui/battle/index.ts"
-//   import { runCanvasEngine } from "./ui/canvas-engine.ts"
-//   ...createApp(elements, screens, adaptMountBattle(mountBattle, { startCanvas: runCanvasEngine }))
-// and drop the battle's own `mountBattle(#ui)` / engine start lines from this file.
+// Screens are routed by createApp. The Battle Arena (src/ui/battle) is mounted into #ui only while
+// it is shown, with the Inglorious canvas scene running underneath; leaving it calls destroy().
 const app = createApp(
   {
     app: document.querySelector<HTMLElement>("#app")!,
@@ -21,7 +18,7 @@ const app = createApp(
     screen: document.querySelector<HTMLElement>("#screen")!,
   },
   { menu: menuScreen, intro: introScreen, report: reportScreen, realLife: realLifeScreen },
-  battleStandIn,
+  adaptMountBattle(mountBattle, { startCanvas: runCanvasEngine }),
 )
 
 app.go("menu")
