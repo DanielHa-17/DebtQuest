@@ -164,7 +164,7 @@ export function createEnemy(debt: Debt): EnemyView {
     figure,
     update(d, maxBalanceCents) {
       const ratio = maxBalanceCents > 0 ? Math.max(0, Math.min(1, d.balanceCents / maxBalanceCents)) : 0
-      fill.style.width = `${(ratio * 100).toFixed(2)}%`
+      fill.style.transform = `scaleX(${ratio.toFixed(4)})`
       fill.classList.toggle("is-low", ratio < 0.3)
       balance.textContent = d.balanceCents > 0 ? formatCents(d.balanceCents) : "Defeated"
       apr.textContent = `${(d.aprBasisPoints / 100).toFixed(d.aprBasisPoints % 100 ? 2 : 0)}% APR`
